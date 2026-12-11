@@ -500,25 +500,18 @@ p.write_text(s)
 PY
 
 # Pass Unity's direct-graphics option to the game executable itself.
-# The previous patch searched for an incorrectly escaped fallback command and
-# silently did nothing for real NHH executable launches.
+# The old patch matched a fallback command that is not used when an EXE is selected.
 python3 - "$XSERVER_DISPLAY" <<'PY'
 from pathlib import Path
 import sys
 p = Path(sys.argv[1])
 s = p.read_text()
-method = "    private String getWineStartCommand() {"
-if method not in s:
-    raise SystemExit("XServer getWineStartCommand() method not found")
 needle = '        return "C:\\\\windows\\\\winhandler.exe "+cmdArgs;'
 if needle not in s:
-    # Java source contains C:\\windows in the string literal.
-    needle = '        return "C:\\\\windows\\\\winhandler.exe "+cmdArgs;'
-if needle not in s:
     raise SystemExit("WinHandler command return marker not found")
-patched = '        if (nhhSession && !cmdArgs.contains("-force-gfx-direct")) cmdArgs += " -force-gfx-direct";\\n' + needle
-if "nhhSession && !cmdArgs.contains(\"-force-gfx-direct\")" not in s:
-    s = s.replace(needle, patched, 1)
+if 'nhhSession && !cmdArgs.contains("-force-gfx-direct")' not in s:
+    replacement = '        if (nhhSession) cmdArgs += " -force-gfx-direct";' + chr(10) + needle
+    s = s.replace(needle, replacement, 1)
 p.write_text(s)
 PY
 

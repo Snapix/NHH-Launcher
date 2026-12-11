@@ -593,7 +593,7 @@ elif "updateCursorVisibility();" in s and "if (nhhSession) runOnUiThread(()" in 
 
 if 'NhhStartupOverlay.show(this, rootView, "Launching No Heroes Here…")' not in s:
     marker = "        if (MainActivity.DEBUG_MODE) rootView.addView(AppUtils.createDebugMsgTextView(this));"
-    replacement = """        if (isNhhSession) {
+    replacement = """        if (nhhSession) {
             com.snapix.nhhlauncher.NhhStartupOverlay.show(this, rootView, "Launching No Heroes Here…");
             rootView.postDelayed(() -> {
                 if (com.snapix.nhhlauncher.NhhStartupOverlay.isLoading(rootView)) {

@@ -499,18 +499,26 @@ if "NhhControllerRuntime.detachFromSession();" not in s:
 p.write_text(s)
 PY
 
-# NHH is a Unity game. Force Unity's direct graphics path for this session.
+# Pass Unity's direct-graphics option to the game executable itself.
+# The previous patch searched for an incorrectly escaped fallback command and
+# silently did nothing for real NHH executable launches.
 python3 - "$XSERVER_DISPLAY" <<'PY'
 from pathlib import Path
 import sys
-p=Path(sys.argv[1])
-s=p.read_text()
-needle='        if (cmdArgs.isEmpty()) cmdArgs = "/dir C:\\\\windows \\\"wfm.exe\\\"";'
+p = Path(sys.argv[1])
+s = p.read_text()
+method = "    private String getWineStartCommand() {"
+if method not in s:
+    raise SystemExit("XServer getWineStartCommand() method not found")
+needle = '        return "C:\\\\windows\\\\winhandler.exe "+cmdArgs;'
 if needle not in s:
-    # Match the actual source spelling without relying on shell escaping.
-    needle='        if (cmdArgs.isEmpty()) cmdArgs = "/dir C:\\\\windows \\\"wfm.exe\\\"";'
-if needle in s and 'if (nhhSession) cmdArgs += " -force-gfx-direct -screen-fullscreen 0 -popupwindow";' not in s:
-    s=s.replace(needle, needle+'\n\n        if (nhhSession) cmdArgs += " -force-gfx-direct";',1)
+    # Java source contains C:\\windows in the string literal.
+    needle = '        return "C:\\\\windows\\\\winhandler.exe "+cmdArgs;'
+if needle not in s:
+    raise SystemExit("WinHandler command return marker not found")
+patched = '        if (nhhSession && !cmdArgs.contains("-force-gfx-direct")) cmdArgs += " -force-gfx-direct";\\n' + needle
+if "nhhSession && !cmdArgs.contains(\"-force-gfx-direct\")" not in s:
+    s = s.replace(needle, patched, 1)
 p.write_text(s)
 PY
 

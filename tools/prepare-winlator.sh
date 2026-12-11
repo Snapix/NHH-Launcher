@@ -374,15 +374,8 @@ if "NhhControllerRuntime.attachToSession(this, inputControlsView, xServer" not i
 
 # Use one authoritative session flag for menu attachment and Back handling.
 # The old generated source declared a second, never-initialized isNhhSession field.
-python3 - "$XSERVER_DISPLAY" <<'PY'
-from pathlib import Path
-import sys
-p = Path(sys.argv[1])
-s = p.read_text()
 s = s.replace("if (isNhhSession)", "if (nhhSession)")
 s = s.replace("    private boolean isNhhSession;", "")
-p.write_text(s)
-PY
 
 # Android 13+ predictive Back does not reliably route through onBackPressed().
 # Register a direct dispatcher callback for NHH sessions so Back always opens the menu.

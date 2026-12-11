@@ -380,7 +380,7 @@ import sys
 p = Path(sys.argv[1])
 s = p.read_text()
 s = s.replace("if (isNhhSession)", "if (nhhSession)")
-s = s.replace("    private boolean isNhhSession;\\n", "")
+s = s.replace("    private boolean isNhhSession;", "")
 p.write_text(s)
 PY
 
@@ -521,7 +521,7 @@ s = p.read_text()
 needle = '        return "C:\\\\windows\\\\winhandler.exe "+cmdArgs;'
 if needle not in s:
     raise SystemExit("WinHandler command return marker not found")
-if 'nhhSession && !cmdArgs.contains("-force-gfx-direct")' not in s:
+if 'if (nhhSession) cmdArgs += " -force-gfx-direct";' not in s:
     replacement = '        if (nhhSession) cmdArgs += " -force-gfx-direct";' + chr(10) + needle
     s = s.replace(needle, replacement, 1)
 p.write_text(s)

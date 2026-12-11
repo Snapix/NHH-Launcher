@@ -75,7 +75,7 @@ public final class NhhSessionMenu {
             Runnable cast,
             Runnable saveAndExit
     ) {
-        final String[] items = {"Resume", "Edit Controls", "Cast", "Save and exit"};
+        final String[] items = {"Resume", "Controls", "Cast", "Exit"};
         new AlertDialog.Builder(activity)
                 .setTitle("NO HEROES HERE")
                 .setItems(items, (dialog, which) -> {
